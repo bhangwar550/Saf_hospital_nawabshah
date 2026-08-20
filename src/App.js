@@ -3,13 +3,15 @@ import Navbar from './Navbar';
 import Hero_Section from './Hero_Section';
 import Services from './Services';
 import Doctors from './Doctors';
+import Room_Details from './Room_Details'; // <-- 1. Room_Details import kar liya
 import About from './About';
 import Contact from './Contact';
 import Footer from './Footer';
 import AppointmentsDashboard from './AppointmentsDashboard';
+import UserDashboard from './UserDashboard';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('all'); // 'all', 'services', 'doctors', 'about', 'contact', 'admin'
+  const [activeTab, setActiveTab] = useState('all'); // 'all', 'services', 'doctors', 'rooms', 'about', 'contact', 'admin', 'track'
 
   return (
     <div className="min-h-screen bg-slate-950 text-white font-sans selection:bg-sky-500 selection:text-slate-950">
@@ -24,6 +26,7 @@ export default function App() {
             <Hero_Section />
             <Services />
             <Doctors />
+            <Room_Details />
             <About />
             <Contact />
           </>
@@ -37,6 +40,11 @@ export default function App() {
           <Doctors />
         )}
 
+        {/* Rooms Tab Render */}
+        {activeTab === 'rooms' && (
+          <Room_Details />
+        )}
+
         {activeTab === 'about' && (
           <About />
         )}
@@ -45,7 +53,12 @@ export default function App() {
           <Contact />
         )}
 
-        {/* Admin Dashboard / CRUD Panel (Sirf tab khulega jab footer par double click karke password diya jaye) */}
+        {/* Track Appointment Page Render */}
+        {activeTab === 'track' && (
+          <UserDashboard />
+        )}
+
+        {/* Admin Dashboard / CRUD Panel */}
         {activeTab === 'admin' && (
           <AppointmentsDashboard />
         )}

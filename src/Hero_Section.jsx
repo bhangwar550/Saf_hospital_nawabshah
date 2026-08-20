@@ -100,7 +100,7 @@ export default function Hero_Section() {
             </h1>
 
             <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
-              Safe Hospital Nawabshah provides state-of-the-art medical technology, 24/7 emergency services, and expert pediatric care with experienced doctors.
+              SaF Hospital Nawabshah provides state-of-the-art medical technology, 24/7 emergency services, and expert pediatric care with experienced doctors.
             </p>
 
             {/* Action Buttons */}
@@ -152,12 +152,14 @@ export default function Hero_Section() {
 
               {/* Hospital Header Branding inside Card */}
               <div className="flex items-center space-x-3 mb-6 pb-4 border-b border-purple-100">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-teal-500 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-purple-500/30 border border-white/20 group-hover:rotate-6 transition-transform">
-                  SH
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/30 border border-white/20 group-hover:rotate-6 transition-transform">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path>
+                  </svg>
                 </div>
                 <div>
                   <h3 className="text-base font-black text-slate-900 tracking-tight group-hover:text-purple-600 transition-colors">
-                    Safe Hospital <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">Nawabshah</span>
+                    SaF Hospital <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">Nawabshah</span>
                   </h3>
                   <p className="text-[10px] font-extrabold text-purple-700 uppercase tracking-widest bg-purple-100 px-2 py-0.5 rounded-full inline-block mt-0.5 border border-purple-200">
                     Emergency Care Unit

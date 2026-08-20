@@ -67,10 +67,57 @@ export default function Services() {
   return (
     <section id="services" className="relative bg-gradient-to-b from-white via-[#F3E8FF]/60 to-white py-32 border-b border-purple-200/80 overflow-hidden shadow-[inset_0_30px_60px_rgba(147,51,235,0.08)]">
       
-      {/* Animated Background Diagonal Lines (Cards ke peeche, right se move hokar left ki taraf jhuki hui) */}
+      {/* CSS Keyframes for Down to Upward Bubbles Movement */}
+      <style>{`
+        @keyframes floatUp {
+          0% {
+            transform: translateY(105vh) scale(0.6);
+            opacity: 0;
+          }
+          15% {
+            opacity: 0.8;
+          }
+          85% {
+            opacity: 0.8;
+          }
+          100% {
+            transform: translateY(-80px) scale(1.1);
+            opacity: 0;
+          }
+        }
+      `}</style>
+
+      {/* 🌟 10 Rising Bubbles (Blue & Orange) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 -right-40 w-[900px] h-[900px] bg-gradient-to-bl from-blue-500/20 via-purple-500/15 to-transparent rotate-[-25deg] blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/3 -right-20 w-[1000px] h-[1000px] bg-gradient-to-bl from-pink-500/15 via-indigo-500/15 to-transparent rotate-[-25deg] blur-3xl animate-[spin_20s_linear_infinite]"></div>
+        {/* Bubble 1 (Blue) */}
+        <div className="absolute left-[8%] w-5 h-5 rounded-full bg-blue-500 shadow-[0_0_12px_#3b82f6] opacity-0 animate-[floatUp_7s_linear_infinite_0s]"></div>
+        
+        {/* Bubble 2 (Orange) */}
+        <div className="absolute left-[18%] w-4 h-4 rounded-full bg-orange-500 shadow-[0_0_10px_#f97316] opacity-0 animate-[floatUp_9s_linear_infinite_2s]"></div>
+        
+        {/* Bubble 3 (Blue) */}
+        <div className="absolute left-[28%] w-6 h-6 rounded-full bg-blue-400 shadow-[0_0_15px_#60a5fa] opacity-0 animate-[floatUp_6s_linear_infinite_1s]"></div>
+        
+        {/* Bubble 4 (Orange) */}
+        <div className="absolute left-[38%] w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b] opacity-0 animate-[floatUp_8s_linear_infinite_3.5s]"></div>
+        
+        {/* Bubble 5 (Blue) */}
+        <div className="absolute left-[48%] w-5 h-5 rounded-full bg-blue-600 shadow-[0_0_12px_#2563eb] opacity-0 animate-[floatUp_7.5s_linear_infinite_0.5s]"></div>
+        
+        {/* Bubble 6 (Orange) */}
+        <div className="absolute left-[58%] w-6 h-6 rounded-full bg-orange-600 shadow-[0_0_15px_#ea580c] opacity-0 animate-[floatUp_6.5s_linear_infinite_2.5s]"></div>
+        
+        {/* Bubble 7 (Blue) */}
+        <div className="absolute left-[68%] w-4 h-4 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6] opacity-0 animate-[floatUp_8.5s_linear_infinite_1.5s]"></div>
+        
+        {/* Bubble 8 (Orange) */}
+        <div className="absolute left-[78%] w-5 h-5 rounded-full bg-amber-500 shadow-[0_0_12px_#f59e0b] opacity-0 animate-[floatUp_9.5s_linear_infinite_4s]"></div>
+        
+        {/* Bubble 9 (Blue) */}
+        <div className="absolute left-[88%] w-3 h-3 rounded-full bg-blue-400 shadow-[0_0_8px_#60a5fa] opacity-0 animate-[floatUp_6s_linear_infinite_3s]"></div>
+        
+        {/* Bubble 10 (Orange) */}
+        <div className="absolute left-[94%] w-6 h-6 rounded-full bg-orange-500 shadow-[0_0_15px_#f97316] opacity-0 animate-[floatUp_7s_linear_infinite_1.8s]"></div>
       </div>
 
       {/* Heavy Multi-layered Rich Background Glow & Section Shadow Accents */}
@@ -104,7 +151,7 @@ export default function Services() {
               className={`group relative bg-white/95 border border-purple-200/90 p-8 rounded-3xl shadow-[0_20px_50px_rgba(147,51,235,0.15)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-3.5 ${service.hoverStyle} flex flex-col justify-between overflow-hidden`}
             >
               
-              {/* Card Diagonal Accent Line (Left Side Jhuki Hui) */}
+              {/* Card Corner Accent */}
               <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-purple-200/70 to-transparent rounded-tl-3xl pointer-events-none"></div>
 
               <div className="relative z-10">

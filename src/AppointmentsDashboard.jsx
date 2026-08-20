@@ -1,264 +1,520 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
 export default function AppointmentsDashboard() {
+  // ==============================
   // Admin Login States
+  // ==============================
   const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
+  const [showLoginModal, setShowLoginModal] = useState(true);
 
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+
+  // ==============================
   // Dashboard States
+  // ==============================
   const [appointments, setAppointments] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
-  // Handle Admin Login
+  // Laravel API
+  const API_URL = "http://127.0.0.1:8000/api/appointments";
+
+  // ==============================
+  // Admin Login
+  // ==============================
   const handleAdminLogin = (e) => {
     e.preventDefault();
-    // Yahan aap apna confidential admin email aur password set kar sakte hain
-    if (email === 'kamranbhangwar@gmail.com' && password === 'admin123') {
+
+    if (
+      email === "admin@gmail.com" &&
+      password === "admin123"
+    ) {
       setIsAdminUnlocked(true);
       setShowLoginModal(false);
-      setLoginError('');
+      setLoginError("");
+
+      setEmail("");
+      setPassword("");
+
       fetchAppointments();
     } else {
-      setLoginError('Ghalat Email ya Password! Dubara koshish karein.');
+      setLoginError(
+        "Ghalat Email ya Password! Dubara koshish karein."
+      );
     }
   };
 
-  // Handle Logout
+  // ==============================
+  // Logout
+  // ==============================
   const handleLogout = () => {
     setIsAdminUnlocked(false);
-    setEmail('');
-    setPassword('');
+    setShowLoginModal(true);
+
+    setEmail("");
+    setPassword("");
+    setLoginError("");
+
     setAppointments([]);
+    setErrorMessage(null);
   };
 
-  // 1. Saari appointments fetch karna (Read)
+  // ==============================
+  // Fetch Appointments
+  // ==============================
+  useEffect(() => {
+    if (isAdminUnlocked) {
+      fetchAppointments();
+    }
+  }, [isAdminUnlocked]);
+
   const fetchAppointments = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://127.0.0.1:8000/api/appointments');
+      setErrorMessage(null);
+
+      const response = await fetch(API_URL, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
       const result = await response.json();
-      
-      if (result.success) {
-        setAppointments(result.data);
+
+      if (response.ok && result.success) {
+        setAppointments(result.data || []);
       } else {
-        setErrorMessage('Failed to load appointments.');
+        setErrorMessage(
+          result.message || "Failed to load appointments."
+        );
       }
     } catch (error) {
-      console.error('Error fetching appointments:', error);
-      setErrorMessage('Backend server offline or connection error.');
+      console.error(
+        "Error fetching appointments:",
+        error
+      );
+
+      setErrorMessage(
+        "Backend server offline or connection error."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // 2. Appointment Delete karna (Delete)
+  // ==============================
+  // Delete Appointment
+  // ==============================
   const handleDelete = async (id) => {
-    if (!window.confirm('Kya aap waqayi is appointment ko delete karna chahte hain?')) return;
+    const confirmed = window.confirm(
+      "Kya aap waqayi is appointment ko delete karna chahte hain?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/appointments/${id}`, {
-        method: 'DELETE',
-        headers: { 'Accept': 'application/json' }
-      });
+      const response = await fetch(
+        `${API_URL}/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
       const result = await response.json();
-      
+
       if (response.ok && result.success) {
-        setAppointments(appointments.filter(app => app.id !== id));
-        alert('Appointment deleted successfully!');
+        setAppointments((prevAppointments) =>
+          prevAppointments.filter(
+            (appointment) => appointment.id !== id
+          )
+        );
+
+        alert("Appointment deleted successfully!");
       } else {
-        alert(result.message || 'Failed to delete appointment.');
+        alert(
+          result.message ||
+            "Failed to delete appointment."
+        );
       }
     } catch (error) {
-      console.error('Error deleting appointment:', error);
-      alert('Server error while deleting.');
+      console.error(
+        "Error deleting appointment:",
+        error
+      );
+
+      alert("Server error while deleting.");
     }
   };
 
-  // 3. Appointment Status Update karna (Update)
-  const handleStatusChange = async (id, newStatus) => {
+  // ==============================
+  // Update Appointment Status
+  // ==============================
+  const handleStatusChange = async (
+    id,
+    newStatus
+  ) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/api/appointments/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ status: newStatus })
-      });
+      const response = await fetch(
+        `${API_URL}/${id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        }
+      );
+
       const result = await response.json();
-      
+
       if (response.ok && result.success) {
-        setAppointments(appointments.map(app => app.id === id ? { ...app, status: newStatus } : app));
+        setAppointments((prevAppointments) =>
+          prevAppointments.map((appointment) =>
+            appointment.id === id
+              ? {
+                  ...appointment,
+                  status: newStatus,
+                }
+              : appointment
+          )
+        );
       } else {
-        alert(result.message || 'Failed to update status.');
+        alert(
+          result.message ||
+            "Failed to update status."
+        );
       }
     } catch (error) {
-      console.error('Error updating status:', error);
-      alert('Server error while updating status.');
+      console.error(
+        "Error updating status:",
+        error
+      );
+
+      alert(
+        "Server error while updating status."
+      );
     }
   };
 
-  // Agar Admin ne login nahi kiya, toh pehle yeh button / lock screen dikhegi
+  // =====================================================
+  // LOGIN SCREEN
+  // =====================================================
   if (!isAdminUnlocked) {
     return (
-      <div className="max-w-md mx-auto mt-24 px-6 py-8 bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl text-center">
-        <div className="mb-6">
-          <div className="text-4xl mb-2">🔒</div>
-          <h2 className="text-xl font-black text-white">Safe Hospital - Restricted Area</h2>
-          <p className="text-slate-400 text-xs mt-1">Yeh section sirf Hospital Admin ke liye hai. Aam users ko yahan aane ki zaroorat nahi.</p>
+      <div className="max-w-md mx-auto mt-24 px-6 py-8 bg-[#F3E8FF] border border-purple-300 rounded-3xl shadow-2xl">
+        {/* Lock Icon */}
+        <div className="text-center mb-6">
+          <div className="text-5xl mb-3">
+            🔒
+          </div>
+
+          <h2 className="text-xl font-black text-slate-900">
+            Safe Hospital Admin
+          </h2>
+
+          <p className="text-slate-600 text-xs mt-2">
+            Yeh section sirf Hospital Admin ke
+            liye hai.
+          </p>
         </div>
 
-        {!showLoginModal ? (
-          <button 
-            onClick={() => setShowLoginModal(true)}
-            className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs transition-colors cursor-pointer"
+        {/* Login Form */}
+        <form
+          onSubmit={handleAdminLogin}
+          className="space-y-4"
+        >
+          {/* Error Message */}
+          {loginError && (
+            <div className="bg-rose-100 border border-rose-300 text-rose-800 p-3 rounded-xl text-xs text-center font-bold">
+              {loginError}
+            </div>
+          )}
+
+          {/* Email */}
+          <div>
+            <label className="block text-slate-700 text-xs font-bold mb-1">
+              Admin Email
+            </label>
+
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setLoginError("");
+              }}
+              placeholder="Enter Admin Email"
+              required
+              className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-purple-600 font-semibold shadow-sm"
+            />
+          </div>
+
+          {/* Password */}
+          <div>
+            <label className="block text-slate-700 text-xs font-bold mb-1">
+              Password
+            </label>
+
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setLoginError("");
+              }}
+              placeholder="Enter Password"
+              required
+              className="w-full bg-white border border-purple-200 rounded-xl px-4 py-3 text-slate-900 text-sm focus:outline-none focus:border-purple-600 font-semibold shadow-sm"
+            />
+          </div>
+
+          {/* Login Button */}
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-bold py-3 rounded-xl text-sm transition-all cursor-pointer shadow-lg"
           >
-            Admin Login Karein 🔑
+            Login as Admin 🔑
           </button>
-        ) : (
-          <form onSubmit={handleAdminLogin} className="space-y-4 text-left">
-            {loginError && (
-              <div className="bg-rose-950 border border-rose-500/30 text-rose-300 p-3 rounded-xl text-xs text-center font-bold">
-                {loginError}
-              </div>
-            )}
-            <div>
-              <label className="block text-slate-400 text-xs font-bold mb-1">Admin Email</label>
-              <input 
-                type="email" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@safehospital.com" 
-                required
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-sky-500 font-bold"
-              />
-            </div>
-            <div>
-              <label className="block text-slate-400 text-xs font-bold mb-1">Password</label>
-              <input 
-                type="password" 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••" 
-                required
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-sky-500 font-bold"
-              />
-            </div>
-            <div className="flex gap-2 pt-2">
-              <button 
-                type="submit"
-                className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
-              >
-                Login Check ✔️
-              </button>
-              <button 
-                type="button"
-                onClick={() => setShowLoginModal(false)}
-                className="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-xs transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        )}
+
+      
+          
+        </form>
       </div>
     );
   }
 
-  // Jab Admin successfully login ho jaye, tab poora CRUD Dashboard show hoga
+  // =====================================================
+  // ADMIN DASHBOARD
+  // =====================================================
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-6">
+
+      {/* ==============================
+          Dashboard Header
+      ============================== */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+
         <div>
-          <h2 className="text-2xl font-black text-white">Safe Hospital - Admin CRUD Panel</h2>
-          <p className="text-slate-400 text-xs mt-1">Manage all patient appointments, update status, or delete records.</p>
+          <h2 className="text-2xl font-black text-slate-900">
+            Safe Hospital - Admin Dashboard
+          </h2>
+
+          <p className="text-slate-600 text-xs mt-1">
+            Manage patient appointments and
+            status updates smoothly.
+          </p>
         </div>
+
         <div className="flex items-center gap-3">
-          <button 
+
+          {/* Refresh */}
+          <button
             onClick={fetchAppointments}
-            className="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer"
+            className="bg-purple-600 hover:bg-purple-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer shadow-md"
           >
             Refresh List 🔄
           </button>
-          <button 
+
+          {/* Logout */}
+          <button
             onClick={handleLogout}
-            className="bg-rose-950 hover:bg-rose-900 text-rose-400 border border-rose-500/30 font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer"
+            className="bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer"
           >
             Logout 🚪
           </button>
         </div>
       </div>
 
+      {/* ==============================
+          Error Message
+      ============================== */}
       {errorMessage && (
-        <div className="bg-rose-950 border border-rose-500/30 text-rose-300 p-4 rounded-2xl text-xs mb-4 text-center font-bold">
+        <div className="bg-rose-100 border border-rose-300 text-rose-800 p-4 rounded-2xl text-xs mb-4 text-center font-bold">
           {errorMessage}
         </div>
       )}
 
+      {/* ==============================
+          Loading
+      ============================== */}
       {loading ? (
-        <div className="text-center py-12 text-slate-400 font-bold">Loading appointments data...</div>
+        <div className="text-center py-12 text-slate-600 font-bold">
+          Loading appointments data...
+        </div>
       ) : (
-        <div className="overflow-x-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
+        <div className="overflow-x-auto bg-[#F3E8FF] border border-purple-300 rounded-3xl shadow-xl">
+
+          <table className="w-full text-left text-xs text-slate-700">
+
+            {/* Table Header */}
+            <thead className="bg-purple-200 text-purple-900 uppercase border-b border-purple-300">
               <tr>
-                <th className="p-4">ID</th>
-                <th className="p-4">Patient Name</th>
-                <th className="p-4">Phone</th>
-                <th className="p-4">Doctor Name</th>
-                <th className="p-4">Date & Time</th>
-                <th className="p-4">Fees</th>
-                <th className="p-4">Status</th>
-                <th className="p-4 text-center">Actions</th>
+                <th className="p-4">
+                  Token
+                </th>
+
+                <th className="p-4">
+                  Patient Name
+                </th>
+
+                <th className="p-4">
+                  Phone
+                </th>
+
+                <th className="p-4">
+                  Doctor Name
+                </th>
+
+                <th className="p-4">
+                  Date & Time
+                </th>
+
+                <th className="p-4">
+                  Fees
+                </th>
+
+                <th className="p-4">
+                  Status
+                </th>
+
+                <th className="p-4 text-center">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody>
+
+            {/* Table Body */}
+            <tbody className="divide-y divide-purple-200">
+
               {appointments.length > 0 ? (
+
                 appointments.map((app) => (
-                  <tr key={app.id} className="border-b border-slate-800/60 hover:bg-slate-800/40 transition-colors">
-                    <td className="p-4 font-bold text-sky-400">#{app.id}</td>
-                    <td className="p-4 font-bold text-white">{app.patient_name}</td>
-                    <td className="p-4">{app.phone}</td>
-                    <td className="p-4 text-teal-300 font-semibold">{app.doctor_name || 'N/A'}</td>
-                    <td className="p-4">
-                      {app.appointment_date} 
-                      <br/>
-                      <span className="text-[10px] text-slate-400">{app.appointment_time}</span>
+                  <tr
+                    key={app.id}
+                    className="hover:bg-purple-100/50 transition-colors"
+                  >
+
+                    {/* Token */}
+                    <td className="p-4 font-black text-purple-800">
+                      {app.message || "N/A"}
                     </td>
-                    <td className="p-4 text-emerald-400 font-black">Rs. {app.fees || '0'}</td>
+
+                    {/* Patient Name */}
+                    <td className="p-4 font-bold text-slate-900">
+                      {app.patient_name || "N/A"}
+                    </td>
+
+                    {/* Phone */}
                     <td className="p-4">
-                      <select 
-                        value={app.status || 'pending'}
-                        onChange={(e) => handleStatusChange(app.id, e.target.value)}
-                        className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white text-xs focus:outline-none focus:border-sky-500 font-bold"
+                      {app.phone || "N/A"}
+                    </td>
+
+                    {/* Doctor */}
+                    <td className="p-4 text-purple-900 font-semibold">
+                      {app.doctor_name || "N/A"}
+                    </td>
+
+                    {/* Date & Time */}
+                    <td className="p-4">
+                      {app.appointment_date ||
+                        "N/A"}
+
+                      <br />
+
+                      <span className="text-[10px] text-slate-500">
+                        {app.appointment_time ||
+                          "N/A"}
+                      </span>
+                    </td>
+
+                    {/* Fees */}
+                    <td className="p-4 text-emerald-700 font-black">
+                      Rs. {app.fees || "0"}
+                    </td>
+
+                    {/* Status */}
+                    <td className="p-4">
+                      <select
+                        value={
+                          app.status || "pending"
+                        }
+                        onChange={(e) =>
+                          handleStatusChange(
+                            app.id,
+                            e.target.value
+                          )
+                        }
+                        className={`border rounded-xl px-3 py-1.5 text-xs focus:outline-none font-bold ${
+                          app.status ===
+                          "approved"
+                            ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                            : app.status ===
+                              "cancelled"
+                            ? "bg-rose-100 text-rose-800 border-rose-300"
+                            : app.status ===
+                              "completed"
+                            ? "bg-blue-100 text-blue-800 border-blue-300"
+                            : "bg-amber-100 text-amber-800 border-amber-300"
+                        }`}
                       >
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value="pending">
+                          Pending ⏳
+                        </option>
+
+                        <option value="approved">
+                          Approved ✅
+                        </option>
+
+                        <option value="completed">
+                          Completed 🏆
+                        </option>
+
+                        <option value="cancelled">
+                          Cancelled ❌
+                        </option>
                       </select>
                     </td>
+
+                    {/* Delete */}
                     <td className="p-4 text-center">
-                      <button 
-                        onClick={() => handleDelete(app.id)}
-                        className="bg-rose-950/80 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-xl font-bold hover:bg-rose-900 transition-colors cursor-pointer shadow-sm"
+                      <button
+                        onClick={() =>
+                          handleDelete(app.id)
+                        }
+                        className="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl font-bold transition-colors cursor-pointer shadow-sm"
                       >
                         Delete 🗑️
                       </button>
                     </td>
+
                   </tr>
                 ))
+
               ) : (
+
                 <tr>
-                  <td colSpan="8" className="p-8 text-center text-slate-500 font-bold">
-                    No appointments found in the database.
+                  <td
+                    colSpan="8"
+                    className="p-8 text-center text-slate-500 font-bold"
+                  >
+                    No appointments found in
+                    the database.
                   </td>
                 </tr>
+
               )}
+
             </tbody>
           </table>
         </div>

@@ -31,7 +31,7 @@ export default function Footer({ setActiveTab }) {
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900 tracking-tight">
-                  Safe Hospital <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-indigo-600 to-pink-600">Nawabshah</span>
+                  SaF Hospital <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-indigo-600 to-pink-600">Nawabshah</span>
                 </h3>
                 <p className="text-[9px] font-extrabold text-purple-700 uppercase tracking-widest bg-purple-100 px-2 py-0.5 rounded-full inline-block mt-0.5 border border-purple-200">
                   24/7 Health Care
@@ -99,11 +99,7 @@ export default function Footer({ setActiveTab }) {
 
         {/* Copyright (Secret Admin Trigger on Double Click) */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 font-medium">
-          <p 
-            onDoubleClick={handleSecretAdminAccess} 
-            className="cursor-default select-none"
-            title="Double click for admin access"
-          >
+          <p onDoubleClick={handleSecretAdminAccess}  className="cursor-default select-none" title="Double click for admin access">
             © 2026 Safe Hospital Nawabshah. All rights reserved.
           </p>
           <p className="mt-2 sm:mt-0 text-slate-700 font-bold">
