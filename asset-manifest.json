@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/Saf_hospital_nawabshah/static/css/main.ba428f60.css",
+    "main.js": "/Saf_hospital_nawabshah/static/js/main.7a750c0f.js",
+    "static/js/453.3852239a.chunk.js": "/Saf_hospital_nawabshah/static/js/453.3852239a.chunk.js",
+    "index.html": "/Saf_hospital_nawabshah/index.html",
+    "main.ba428f60.css.map": "/Saf_hospital_nawabshah/static/css/main.ba428f60.css.map",
+    "main.7a750c0f.js.map": "/Saf_hospital_nawabshah/static/js/main.7a750c0f.js.map",
+    "453.3852239a.chunk.js.map": "/Saf_hospital_nawabshah/static/js/453.3852239a.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.ba428f60.css",
+    "static/js/main.7a750c0f.js"
+  ]
+}
